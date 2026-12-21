@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model MenuItem {
+  id          String      @id @default(cuid())
+  name        String
+  category    String
+  price       Int
+  description String
+  isVeg       Boolean     @default(true)
+  available   Boolean     @default(true)
+  imageUrl    String?
+  orderItems  OrderItem[]
+  createdAt   DateTime    @default(now())
+}
+
+model Order {
+  id           String      @id @default(cuid())
+  customerName String
+  tableNumber  String?
+  orderType    String      @default("DINE_IN")
+  status       String      @default("PENDING")
+  totalAmount  Int
+  items        OrderItem[]
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+model OrderItem {
+  id         String   @id @default(cuid())
+  orderId    String
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItemId String
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id])
+  quantity   Int
+  price      Int
+}
+
+model Reservation {
+  id        String   @id @default(cuid())
+  guestName String
+  phone     String
+  partySize Int
+  date      String
+  timeSlot  String
+  status    String   @default("CONFIRMED")
+  notes     String?
+  createdAt DateTime @default(now())
+}
